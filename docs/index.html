@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ummph by Joe2Pro: free drum room compressor plugin</title>
+<meta name="description" content="Ummph is a free Mac plugin (Audio Unit and VST3) that gives drum room mics a crushed, breathing room sound.">
+<meta property="og:title" content="Ummph by Joe2Pro">
+<meta property="og:description" content="Give your drums more Ummph. A free plugin that gives drum room mics a crushed, breathing room sound.">
+<meta property="og:image" content="https://rafetangorra-tech.github.io/ummph/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+    --black: #0c0b0a; --leather: #161412; --pad: #1d1a17; --cream: #e2d6bc; --dim: #a79d88;
+    --stitch: rgba(226, 214, 188, .38); --amber: #e0892a; --line: rgba(226, 214, 188, .12);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; overflow-x: hidden; background: linear-gradient(rgba(9, 8, 7, .62), rgba(9, 8, 7, .62)), var(--black) url(img/leather.jpg) 0 0 / 420px; color: var(--cream); font: 17px/1.6 -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--cream); }
+img { max-width: 100%; display: block; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3, .caps { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+h1 { font-size: clamp(38px, 7vw, 76px); line-height: 1.02; margin: 0 0 20px; letter-spacing: .03em; }
+h2 { font-size: clamp(24px, 3.6vw, 36px); margin: 0 0 14px; }
+h3 { font-size: 15px; margin: 0 0 8px; }
+p { margin: 0 0 14px; }
+.lead { font-size: clamp(18px, 2.2vw, 22px); color: var(--dim); max-width: 640px; }
+/* small leather label, stitched round the edge */
+.kicker { display: inline-block; color: var(--amber); font-size: 12px; margin-bottom: 18px; padding: 11px 18px 10px; border-radius: 8px; background: linear-gradient(rgba(70, 60, 50, .28), rgba(20, 17, 14, .2)), url(img/leather.jpg) 30% 40% / 300px; outline: 1.5px dashed var(--stitch); outline-offset: -5px; box-shadow: 0 6px 16px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .05) inset; }
+.head .kicker + h2, .kicker + h2 { display: block; }
+section { padding: 88px 0; position: relative; box-shadow: 0 -1px 0 rgba(0, 0, 0, .7), 0 -2px 0 rgba(255, 255, 255, .03); }
+/* a stitched seam between sections */
+section::before { content: ""; position: absolute; left: 0; right: 0; top: 9px; border-top: 1.5px dashed var(--stitch); opacity: .55; pointer-events: none; }
+
+/* stitched leather pad, like the plugin's own panels */
+.pad { background: linear-gradient(180deg, rgba(78, 68, 56, .34), rgba(22, 19, 16, .22)), url(img/leather.jpg) 0 0 / 340px; border-radius: 14px; padding: 26px; position: relative; box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 18px 40px rgba(0,0,0,.45); }
+.pad::before { content: ""; position: absolute; inset: 7px; border: 1.5px dashed var(--stitch); border-radius: 9px; pointer-events: none; }
+.pad p:last-child { margin-bottom: 0; }
+.pad p { color: var(--dim); font-size: 16px; }
+
+nav { position: sticky; top: 0; z-index: 10; background: linear-gradient(rgba(12, 11, 10, .8), rgba(12, 11, 10, .8)), url(img/leather.jpg) 0 0 / 420px; border-bottom: 1px solid rgba(0, 0, 0, .8); box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+nav::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; border-top: 1.5px dashed var(--stitch); opacity: .5; pointer-events: none; }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+nav .brand { font-weight: 700; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+nav .brand span { color: var(--dim); font-weight: 400; letter-spacing: .04em; text-transform: none; margin-left: 8px; }
+nav .links { display: flex; gap: 22px; align-items: center; font-size: 14px; }
+nav .links a { text-decoration: none; color: var(--dim); }
+nav .links a:hover { color: var(--cream); }
+
+.btn { display: inline-block; outline: 1.5px dashed rgba(20, 18, 15, .42); outline-offset: -6px; background: var(--cream); color: #14120f !important; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; padding: 16px 28px; border-radius: 10px; font-size: 15px; box-shadow: 0 10px 30px rgba(226, 214, 188, .16); transition: transform .12s, box-shadow .12s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(226, 214, 188, .26); }
+.btn.small { padding: 10px 17px; font-size: 12px; box-shadow: none; outline-offset: -4px; }
+.btn.ghost { background: linear-gradient(rgba(78, 68, 56, .34), rgba(22, 19, 16, .22)), url(img/leather.jpg) 0 0 / 340px; color: var(--cream) !important; outline-color: var(--stitch); box-shadow: 0 10px 26px rgba(0, 0, 0, .5); }
+.about { display: grid; grid-template-columns: 220px 1fr; gap: 44px; align-items: center; }
+.about img { border-radius: 50%; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+.fine { color: var(--dim); font-size: 14px; margin-top: 14px; }
+
+.hero { position: relative; padding: 92px 0 84px; background:
+    radial-gradient(900px 480px at 50% 0%, rgba(224, 137, 42, .12), transparent 70%),
+    linear-gradient(180deg, rgba(12, 11, 10, .38), rgba(12, 11, 10, .72) 96%),
+    url(img/hero.jpg) left top / cover no-repeat; text-align: center; }
+.hero::before { content: ""; position: absolute; inset: 14px; border: 1.5px dashed var(--stitch); border-radius: 16px; pointer-events: none; }
+h1 em { font-style: normal; color: var(--amber); }
+.hero .lead { margin: 0 auto 30px; color: #c9bea6; }
+.hero .shot { margin: 56px auto 0; width: 100%; max-width: 860px; height: auto; border-radius: 16px; box-shadow: 0 40px 100px rgba(0,0,0,.7), 0 0 0 1px rgba(226,214,188,.10); }
+
+.grid { display: grid; gap: 20px; }
+.ico { width: 96px; height: 96px; margin: -2px 0 16px -6px; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .55)); }
+.preset .ico { float: right; width: 68px; height: 68px; margin: -6px -6px 6px 12px; }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g2 { grid-template-columns: repeat(2, 1fr); }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.head { margin-bottom: 36px; }
+
+/* interactive picture */
+.demo { display: grid; grid-template-columns: 1fr 280px; gap: 22px; align-items: stretch; }
+.demo > div { min-width: 0; }
+.demo canvas { width: 100%; height: auto; aspect-ratio: 1400 / 680; display: block; border-radius: 8px; background: #0a0908; }
+.ctrl label { display: flex; justify-content: space-between; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; margin-top: 18px; }
+.ctrl label span { color: var(--amber); letter-spacing: 0; }
+.ctrl input[type=range] { width: 100%; accent-color: var(--cream); margin-top: 8px; }
+.switch { display: flex; align-items: center; gap: 10px; margin-top: 22px; cursor: pointer; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; }
+.switch input { width: 18px; height: 18px; accent-color: var(--amber); }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--dim); margin-top: 12px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.readout { margin-top: 24px; font-size: 14px; color: var(--dim); }
+.readout b { color: var(--cream); font-size: 28px; display: block; letter-spacing: .02em; }
+
+.steps { counter-reset: s; }
+.steps h3::before { counter-increment: s; content: counter(s) "  "; color: var(--amber); white-space: pre; }
+
+.room { background: linear-gradient(180deg, rgba(12, 11, 10, .25) 0%, rgba(12, 11, 10, .55) 34%, rgba(12, 11, 10, .9) 100%), url(img/room.jpg) center top / cover no-repeat; padding-top: 110px; }
+.room .pad { background: linear-gradient(180deg, rgba(78, 68, 56, .3), rgba(22, 19, 16, .2)), url(img/leather.jpg) 0 0 / 340px; }
+.room .lead { color: var(--cream); text-shadow: 0 2px 12px rgba(0, 0, 0, .8); }
+
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+td:first-child { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+td.num { color: var(--dim); white-space: nowrap; }
+
+.preset h3 { font-size: 17px; }
+.preset .use { color: var(--amber); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; margin-bottom: 8px; }
+.preset .vals { font-size: 13px; color: var(--dim); margin-top: 12px; }
+
+ol.install { padding-left: 22px; margin: 0; }
+ol.install li { margin-bottom: 10px; }
+details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+summary { cursor: pointer; font-weight: 700; }
+details p { color: var(--dim); margin: 10px 0 0; }
+footer { position: relative; box-shadow: 0 -1px 0 rgba(0, 0, 0, .7); border-top: 0; padding: 40px 0 60px; color: var(--dim); font-size: 14px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 860px) {
+    .g3, .g4, .g2, .demo, .about { grid-template-columns: 1fr; }
+    .about img { width: 160px; height: 160px; }
+    nav .links a.hide { display: none; }
+    section { padding: 64px 0; }
+    td:first-child { white-space: normal; }
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+    <a class="brand" href="#top">Ummph <span>by Joe2Pro</span></a>
+    <div class="links">
+        <a class="hide" href="#what">What it does</a>
+        <a class="hide" href="#how">How it works</a>
+        <a class="hide" href="#controls">Controls</a>
+        <a class="hide" href="#install">Install</a>
+        <a class="btn small" href="https://github.com/rafetangorra-tech/ummph/releases/download/v1.0.0/Ummph-1.0.0-macOS.pkg">Download</a>
+    </div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+    <div class="kicker caps">Free plugin for drum room mics</div>
+    <h1>Give your drums more <em>Ummph</em>.</h1>
+    <p class="lead">Ummph clamps every hit hard, then lets the room swell back up before the next one. The crushed, breathing drum sound of early-70s rock records, on one knob.</p>
+    <a class="btn" href="https://github.com/rafetangorra-tech/ummph/releases/download/v1.0.0/Ummph-1.0.0-macOS.pkg">Download for Mac, free</a>
+    <p class="fine">Version 1.0.0 · macOS 12 or newer · Apple silicon and Intel · Audio Unit and VST3<br>Signed and notarized by Apple</p>
+    <img class="shot" src="ummph.png" width="1440" height="840" alt="The Ummph plugin window: four large knobs for Crush, Drive, Tone and Mix, three small knobs for Breathe, Low Cut and Output, a Smash switch, and two meters.">
+</div></header>
+
+<section id="what"><div class="wrap">
+    <div class="head"><div class="kicker caps">What it does</div><h2>Three things, all at once</h2>
+    <p class="lead">Put it on your room mic track. It's built for one job, so there's nothing to learn before it sounds right.</p></div>
+    <div class="grid g3">
+        <div class="pad"><img class="ico" src="img/p-fist.png" width="84" height="84" alt="" loading="lazy"><h3>It crushes</h3><p>A very fast, very hard limiter flattens every hit. Turn Crush up and the room gets squashier, not just louder.</p></div>
+        <div class="pad"><img class="ico" src="img/p-wind.png" width="84" height="84" alt="" loading="lazy"><h3>It breathes</h3><p>After each hit the room swells back up. Breathe sets how fast, so you can make it pump in time with the song.</p></div>
+        <div class="pad"><img class="ico" src="img/p-bolt.png" width="84" height="84" alt="" loading="lazy"><h3>It bites</h3><p>Drive adds grit after the squash, and Smash lets a short crack of each hit through before the clamp grabs it.</p></div>
+    </div>
+</div></section>
+
+<section id="see"><div class="wrap">
+    <div class="head"><div class="kicker caps">Try it</div><h2>See what Crush and Breathe do</h2>
+    <p class="lead">Move the controls and watch a drum groove get squashed. This is a simplified picture of what the plugin does to the level of your room mic.</p></div>
+    <div class="pad"><div class="demo">
+        <div>
+            <canvas id="scope" width="1400" height="680" aria-label="Level of a drum groove before and after Ummph"></canvas>
+            <div class="legend"><span><i style="background:#4a443b"></i>Room mic going in</span><span><i style="background:#e2d6bc"></i>Coming out of Ummph</span><span><i style="background:#e0892a"></i>How much it's being squashed</span></div>
+        </div>
+        <div class="ctrl">
+            <label for="crush">Crush <span id="crushV">6.0</span></label>
+            <input id="crush" type="range" min="0" max="10" step="0.1" value="6">
+            <label for="breathe">Breathe <span id="breatheV">120 ms</span></label>
+            <input id="breathe" type="range" min="0" max="1" step="0.001" value="0.283">
+            <label class="switch"><input id="smash" type="checkbox" checked> Smash</label>
+            <div class="readout"><b id="grV">0 dB</b>most it squashes a hit</div>
+            <div class="readout"><b id="tailV">0 dB</b>how much louder the room is just before the next hit</div>
+        </div>
+    </div></div>
+</div></section>
+
+<section id="how" class="room"><div class="wrap">
+    <div class="head"><div class="kicker caps">How it works</div><h2>What happens to your room mic</h2>
+    <p class="lead">Five stages, in this order. Inspired by the sound of a far room mic run through a hard limiter. It isn't a copy of any one piece of gear.</p></div>
+    <div class="grid g3 steps">
+        <div class="pad"><img class="ico" src="img/p-scissors.png" width="84" height="84" alt="" loading="lazy"><h3>Low Cut</h3><p>Boom is removed first, so the kick doesn't drive the squash or turn it to mud.</p></div>
+        <div class="pad"><img class="ico" src="img/p-clamp.png" width="84" height="84" alt="" loading="lazy"><h3>The clamp</h3><p>A 20:1 limiter grabs each hit in under a millisecond. Left and right are clamped together so the picture doesn't wander.</p></div>
+        <div class="pad"><img class="ico" src="img/p-lungs.png" width="84" height="84" alt="" loading="lazy"><h3>The breath</h3><p>The limiter lets go at the speed you set with Breathe, and the room rushes back in.</p></div>
+        <div class="pad"><img class="ico" src="img/p-flame.png" width="84" height="84" alt="" loading="lazy"><h3>Grit and tone</h3><p>A saturator adds harmonics, then Tone tilts the result darker or brighter around 800 Hz.</p></div>
+        <div class="pad"><img class="ico" src="img/p-merge.png" width="84" height="84" alt="" loading="lazy"><h3>Mix and output</h3><p>Blend the crushed signal with the untouched one. The two are kept in time inside the plugin, so blending doesn't cause phasing.</p></div>
+        <div class="pad"><img class="ico" src="img/p-feather.png" width="84" height="84" alt="" loading="lazy"><h3>Light on your computer</h3><p>One instance uses about 1% of one processor core, with 6 samples of delay that your DAW corrects for you.</p></div>
+    </div>
+</div></section>
+
+<section id="controls"><div class="wrap">
+    <div class="head"><div class="kicker caps">Controls</div><h2>Eight controls, two meters</h2></div>
+    <div class="pad"><div class="scroll"><table>
+        <tr><th>Control</th><th>Range</th><th>What it does</th></tr>
+        <tr><td>Crush</td><td class="num">0 to 10</td><td>How hard it squashes. Aim for the GR meter swinging 10 to 20 dB on each hit.</td></tr>
+        <tr><td>Drive</td><td class="num">0 to 100%</td><td>Grit after the squash. Low settings thicken; high settings get dirty and quieter.</td></tr>
+        <tr><td>Tone</td><td class="num">Dark to Bright</td><td>A tilt around 800 Hz. Dark tames cymbal wash.</td></tr>
+        <tr><td>Mix</td><td class="num">0 to 100%</td><td>Blend of crushed and untouched signal, for parallel squash.</td></tr>
+        <tr><td>Breathe</td><td class="num">50 ms to 1.1 s</td><td>How fast the room comes back. Short pumps; long is smoother.</td></tr>
+        <tr><td>Low Cut</td><td class="num">Off, 20 to 300 Hz</td><td>Removes boom before the squash.</td></tr>
+        <tr><td>Output</td><td class="num">−24 to +12 dB</td><td>Final level. Turn it down if the OUT meter goes amber.</td></tr>
+        <tr><td>Smash</td><td class="num">Off / On</td><td>On is the over-the-top mode. Off is a clean, fast limiter.</td></tr>
+    </table></div></div>
+</div></section>
+
+<section id="presets"><div class="wrap">
+    <div class="head"><div class="kicker caps">Presets</div><h2>Five starting points</h2></div>
+    <div class="grid g3">
+        <div class="pad preset"><img class="ico" src="img/p-stairs.png" width="68" height="68" alt="" loading="lazy"><div class="use">Room mic</div><h3>Stairwell</h3><p>The default: crushed and breathing.</p><div class="vals">Crush 6 · Breathe 120 ms · Drive 35%</div></div>
+        <div class="pad preset"><img class="ico" src="img/p-wave.png" width="68" height="68" alt="" loading="lazy"><div class="use">Room mic</div><h3>Levee Lean</h3><p>More squash, faster recovery, a bit darker.</p><div class="vals">Crush 8 · Breathe 80 ms · Drive 45%</div></div>
+        <div class="pad preset"><img class="ico" src="img/p-sticks.png" width="68" height="68" alt="" loading="lazy"><div class="use">Drum bus</div><h3>Parallel Smash</h3><p>Heavy squash blended in under the close mics.</p><div class="vals">Crush 8 · Mix 30% · Low Cut 80 Hz</div></div>
+        <div class="pad preset"><img class="ico" src="img/p-candle.png" width="68" height="68" alt="" loading="lazy"><div class="use">Room mic</div><h3>Gentle Room</h3><p>Subtle: Smash off, slow recovery, light drive.</p><div class="vals">Crush 3 · Breathe 400 ms · Smash off</div></div>
+        <div class="pad preset"><img class="ico" src="img/p-burst.png" width="68" height="68" alt="" loading="lazy"><div class="use">Room mic</div><h3>Full Frudge</h3><p>Too far, on purpose.</p><div class="vals">Crush 10 · Breathe 60 ms · Drive 80%</div></div>
+    </div>
+</div></section>
+
+<section id="tips"><div class="wrap">
+    <div class="head"><div class="kicker caps">Getting the sound</div><h2>Six things that matter most</h2></div>
+    <div class="grid g2">
+        <div class="pad"><h3>Start with the recording</h3><p>Ummph exaggerates whatever the room mic heard. A mic well away from the kit, in a room with some life, gives it the most to work with.</p></div>
+        <div class="pad"><h3>Feed it a healthy level</h3><p>Hits that peak around −6 dBFS or hotter get the full effect. Below about −18 dBFS they're barely touched, so raise the track's gain first.</p></div>
+        <div class="pad"><h3>Set Breathe to the tempo</h3><p>The GR meter should fall most of the way back between hits. Faster songs want a shorter Breathe.</p></div>
+        <div class="pad"><h3>Compare at matched loudness</h3><p>Louder always sounds better at first. Use Output to match the level with the plugin bypassed, then judge.</p></div>
+        <div class="pad"><h3>Use Low Cut to control the pumping</h3><p>If the kick makes the whole room duck too hard, raise Low Cut to 80 to 120 Hz.</p></div>
+        <div class="pad"><h3>For parallel squash, use Mix</h3><p>On a drum bus, set Mix to 20 to 40% so the crushed signal sits under the close mics.</p></div>
+    </div>
+    <p class="fine">The full guide, with troubleshooting, is in the <a href="https://github.com/rafetangorra-tech/ummph#readme">README</a>.</p>
+</div></section>
+
+<section id="install"><div class="wrap">
+    <div class="grid g2">
+        <div>
+            <div class="kicker caps">Install</div><h2>Up and running in a minute</h2>
+            <ol class="install">
+                <li>Download the installer.</li>
+                <li>Quit your DAW.</li>
+                <li>Double-click the download and follow the steps.</li>
+                <li>Open your DAW and look for Ummph under the maker name <b>Joe2Pro</b>.</li>
+            </ol>
+            <p style="margin-top:26px"><a class="btn" href="https://github.com/rafetangorra-tech/ummph/releases/download/v1.0.0/Ummph-1.0.0-macOS.pkg">Download for Mac, free</a></p>
+            <p class="fine">23 MB · installs the Audio Unit, the VST3 and five presets</p>
+        </div>
+        <div class="pad">
+            <h3>Works in</h3>
+            <p>Logic Pro, GarageBand, Ableton Live, Reaper, Studio One, Cubase, FL Studio, Bitwig, and other DAWs that load Audio Units or VST3 plugins on a Mac.</p>
+            <h3 style="margin-top:20px">Tested in</h3>
+            <p>Used and tuned by ear in Logic Pro. In other DAWs it passes the standard plugin validation tools, but hasn't been tried by hand yet.</p>
+            <h3 style="margin-top:20px">Not yet</h3>
+            <p>Windows, and Pro Tools.</p>
+        </div>
+    </div>
+</div></section>
+
+<section id="about"><div class="wrap">
+    <div class="about">
+        <img src="img/joe2pro-logo.png" width="220" height="220" alt="Joe2Pro logo: a black leather patch with Joe2Pro embroidered in cream script">
+        <div>
+            <div class="kicker caps">Who made it</div><h2>Created by Rafe Tangorra</h2>
+            <p class="lead">Rafe is the mind behind Joe2Pro on YouTube, a channel that helps drummers go from average Joe to pro.</p>
+            <p style="margin-top:22px"><a class="btn ghost" href="https://www.youtube.com/@Joe2ProDrums">Watch Joe2Pro on YouTube</a></p>
+        </div>
+    </div>
+</div></section>
+
+<section id="faq"><div class="wrap" style="max-width:780px">
+    <div class="kicker caps">Questions</div><h2>Good to know</h2>
+    <details><summary>Is it really free?</summary><p>Yes. No sign-up, no trial, no email. It's open source under the AGPLv3 licence, and the code is on GitHub.</p></details>
+    <details><summary>Is the download safe?</summary><p>The installer is signed with an Apple Developer ID and notarized by Apple, which means Apple has scanned it and macOS opens it without a security warning.</p></details>
+    <details><summary>Do I need a room mic?</summary><p>Yes. Ummph squashes the room you recorded; it can't add one that isn't there. It also works on a drum bus with Mix turned down.</p></details>
+    <details><summary>Will there be a Windows version?</summary><p>It's planned. This first version is Mac only.</p></details>
+    <details><summary>How do I remove it?</summary><p>Delete Ummph.component from /Library/Audio/Plug-Ins/Components, Ummph.vst3 from /Library/Audio/Plug-Ins/VST3, and the Ummph folder from /Library/Audio/Presets/Joe2Pro.</p></details>
+    <details><summary>Something isn't working</summary><p>Open an issue on the <a href="https://github.com/rafetangorra-tech/ummph/issues">GitHub page</a> and say which DAW, which macOS version, and what happened.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+    Ummph was created by Rafe Tangorra of <a href="https://www.youtube.com/@Joe2ProDrums">Joe2Pro</a>. Source code and licence on <a href="https://github.com/rafetangorra-tech/ummph">GitHub</a>. Built with the JUCE framework. It comes with no warranty.
+</div></footer>
+
+<script>
+(function () {
+    var cv = document.getElementById('scope'), g = cv.getContext('2d');
+    var crushEl = document.getElementById('crush'), breatheEl = document.getElementById('breathe'), smashEl = document.getElementById('smash');
+    var W = cv.width, H = cv.height, N = 1400, SECONDS = 3.0, DT = SECONDS / N, BEAT = 0.6;
+    var GR_H = 150, PLOT_TOP = 190, FLOOR = -54, TOP = 9;
+
+    // A steady groove as the level a far room mic would hear: each hit, then the room ringing out.
+    function level(t) {
+        var a = 0.0012;
+        for (var k = -4; k < 6; k++) {
+            var d = t - (0.08 + k * BEAT);
+            if (d >= 0) a += (k % 2 ? 0.9 : 1.0) * (0.78 * Math.exp(-d / 0.025) + 0.22 * Math.exp(-d / 0.22));
+        }
+        return 20 * Math.log10(Math.min(a, 1));
+    }
+    var input = new Float32Array(2 * N);
+    for (var i = 0; i < 2 * N; i++) input[i] = level((i - N) * DT);   // first half is a lead-in that is not drawn
+
+    function breatheMs() { return Math.round(50 * Math.pow(22, parseFloat(breatheEl.value))); }
+    function y(db) { return H - (Math.max(FLOOR, Math.min(TOP, db)) - FLOOR) / (TOP - FLOOR) * (H - PLOT_TOP); }
+    function x(i) { return i * W / (N - 1); }
+
+    function draw() {
+        var crush = parseFloat(crushEl.value), rel = breatheMs() / 1000, smash = smashEl.checked;
+        var T = -4 * crush, makeup = 0.5 * Math.abs(T), knee = smash ? 2 : 6, attack = smash ? 0.0008 : 0.0002;
+        var out = new Float32Array(N), gr = new Float32Array(N), env = 0, maxGr = 0;
+        var aCoef = 1 - Math.exp(-DT / attack), rCoef = 1 - Math.exp(-DT / rel);
+
+        for (var i = 0; i < 2 * N; i++) {
+            var over = input[i] - T, target = 0;
+            if (over > knee / 2) target = over * 0.95;
+            else if (over > -knee / 2) target = 0.95 * (over + knee / 2) * (over + knee / 2) / (2 * knee);
+            if (smash && over > 8) target += 0.15 * (over - 8);
+            target = Math.min(target, 30);
+            env += (target - env) * (target > env ? aCoef : rCoef);
+            if (i >= N) { gr[i - N] = env; out[i - N] = input[i] - env + makeup; if (env > maxGr) maxGr = env; }
+        }
+
+        g.clearRect(0, 0, W, H);
+        g.font = '600 19px Helvetica Neue, Arial'; g.textBaseline = 'alphabetic';
+
+        // top strip: how much it is squashing
+        g.fillStyle = 'rgba(226,214,188,.05)'; g.fillRect(0, 0, W, GR_H);
+        g.beginPath(); g.moveTo(0, 0);
+        for (var i = 0; i < N; i++) g.lineTo(x(i), gr[i] / 30 * GR_H);
+        g.lineTo(W, 0); g.closePath(); g.fillStyle = '#e0892a'; g.fill();
+        g.fillStyle = 'rgba(226,214,188,.55)'; g.fillText('SQUASH  0 TO 30 dB', 14, GR_H + 26);
+
+        // level plot
+        g.strokeStyle = 'rgba(226,214,188,.09)'; g.lineWidth = 1; g.fillStyle = 'rgba(226,214,188,.4)';
+        [0, -12, -24, -36, -48].forEach(function (db) { g.beginPath(); g.moveTo(0, y(db)); g.lineTo(W, y(db)); g.stroke(); g.fillText(db + ' dB', W - 76, y(db) - 7); });
+
+        function area(data, offset, fill) { g.beginPath(); g.moveTo(0, H); for (var i = 0; i < N; i++) g.lineTo(x(i), y(data[i + offset])); g.lineTo(W, H); g.closePath(); g.fillStyle = fill; g.fill(); }
+        area(input, N, '#4a443b');
+        area(out, 0, 'rgba(226,214,188,.30)');
+        g.beginPath(); for (var i = 0; i < N; i++) { if (i) g.lineTo(x(i), y(out[i])); else g.moveTo(0, y(out[0])); }
+        g.strokeStyle = '#e2d6bc'; g.lineWidth = 4; g.lineJoin = 'round'; g.stroke();
+
+        // the room just before the third hit, in and out
+        var a = Math.round((0.08 + 2 * BEAT - 0.02) / DT), lift = Math.round(out[a] - input[a + N]);
+        document.getElementById('crushV').textContent = crush.toFixed(1);
+        document.getElementById('breatheV').textContent = breatheMs() >= 1000 ? (breatheMs() / 1000).toFixed(2) + ' s' : breatheMs() + ' ms';
+        document.getElementById('grV').textContent = maxGr.toFixed(0) + ' dB';
+        document.getElementById('tailV').textContent = (lift > 0 ? '+' : '') + lift + ' dB';
+    }
+
+    [crushEl, breatheEl, smashEl].forEach(function (el) { el.addEventListener('input', draw); });
+    draw();
+})();
+</script>
+</body>
+</html>
