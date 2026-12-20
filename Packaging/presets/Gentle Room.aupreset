@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>data</key>
+	<data>
+	AAAAAAAAAAAAAAAIAAGmXD+AAAAANmlyPwAAAAWorrs/GZmaBbaZij6zMzMGh5XcP4AA
+	AAhoRAU+pRD1Pp8ubj7b4blEERkBPyqqqw==
+	</data>
+	<key>element-name</key>
+	<dict>
+		<key>1</key>
+		<dict>
+			<key>0</key>
+			<string>Input</string>
+		</dict>
+		<key>2</key>
+		<dict>
+			<key>0</key>
+			<string>Output</string>
+		</dict>
+	</dict>
+	<key>jucePluginState</key>
+	<data>
+	VkMyIXQBAAA8P3htbCB2ZXJzaW9uPSIxLjAiIGVuY29kaW5nPSJVVEYtOCI/PiA8VW1t
+	cGhTdGF0ZSBwcmVzZXQ9IjMiPjxQQVJBTSBpZD0iYnJlYXRoZSIgdmFsdWU9IjM5OS45
+	OTk5Njk0ODI0MjE5Ii8+PFBBUkFNIGlkPSJjcnVzaCIgdmFsdWU9IjMuMCIvPjxQQVJB
+	TSBpZD0iZHJpdmUiIHZhbHVlPSIxNS4wMDAwMDA5NTM2NzQzMiIvPjxQQVJBTSBpZD0i
+	bG93Y3V0IiB2YWx1ZT0iNjAuMCIvPjxQQVJBTSBpZD0ibWl4IiB2YWx1ZT0iMTAwLjAi
+	Lz48UEFSQU0gaWQ9Im91dHB1dCIgdmFsdWU9IjcuMTUyNTU3MzczMDQ2ODc1ZS03Ii8+
+	PFBBUkFNIGlkPSJzbWFzaCIgdmFsdWU9IjAuMCIvPjxQQVJBTSBpZD0idG9uZSIgdmFs
+	dWU9IjAuMCIvPjwvVW1tcGhTdGF0ZT4A
+	</data>
+	<key>manufacturer</key>
+	<integer>1244811378</integer>
+	<key>name</key>
+	<string>Gentle Room</string>
+	<key>subtype</key>
+	<integer>1433234800</integer>
+	<key>type</key>
+	<integer>1635083896</integer>
+	<key>version</key>
+	<integer>0</integer>
+</dict>
+</plist>
